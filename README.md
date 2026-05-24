@@ -143,9 +143,3 @@ api-cep/
 └── public/
     └── index.php
 ```
-
----
-
-## Licença
-
-MIT
