@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta de CEP</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 { color: #333; margin-bottom: 10px; font-size: 24px; }
+        .subtitle { color: #666; margin-bottom: 30px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; color: #444; margin-bottom: 8px; font-weight: 500; }
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: #667eea; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102,126,234,0.4); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+        .result.show { display: block; }
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .result-item:last-child { border-bottom: none; }
+        .result-label { color: #666; font-weight: 500; }
+        .result-value { color: #333; font-weight: 600; }
+        .error {
+            background: #fee;
+            color: #c00;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+        .error.show { display: block; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Consulta de CEP</h1>
+        <p class="subtitle">Consulte endereços brasileiros via ViaCEP</p>
+        
+        <div class="form-group">
+            <label for="cep">Digite o CEP:</label>
+            <input type="text" id="cep" placeholder="Ex: 01001000" maxlength="9">
+        </div>
+        
+        <button onclick="consultarCep()" id="btn-consultar">Consultar</button>
+        
+        <div class="error" id="error"></div>
+        
+        <div class="result" id="result">
+            <div class="result-item">
+                <span class="result-label">CEP:</span>
+                <span class="result-value" id="res-cep"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Logradouro:</span>
+                <span class="result-value" id="res-logradouro"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Complemento:</span>
+                <span class="result-value" id="res-complemento"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Bairro:</span>
+                <span class="result-value" id="res-bairro"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">Cidade:</span>
+                <span class="result-value" id="res-cidade"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">UF:</span>
+                <span class="result-value" id="res-uf"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">IBGE:</span>
+                <span class="result-value" id="res-ibge"></span>
+            </div>
+            <div class="result-item">
+                <span class="result-label">DDD:</span>
+                <span class="result-value" id="res-ddd"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cepInput = document.getElementById('cep');
+        
+        cepInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 5) {
+                value = value.slice(0, 5) + '-' + value.slice(5, 8);
+            }
+            e.target.value = value;
+        });
+
+        async function consultarCep() {
+            const cep = document.getElementById('cep').value.replace(/\D/g, '');
+            const btn = document.getElementById('btn-consultar');
+            const result = document.getElementById('result');
+            const error = document.getElementById('error');
+            
+            if (cep.length !== 8) {
+                showError('CEP deve ter 8 dígitos');
+                return;
+            }
+            
+            btn.disabled = true;
+            btn.textContent = 'Consultando...';
+            result.classList.remove('show');
+            error.classList.remove('show');
+            
+            try {
+                const response = await fetch(`http://127.0.0.1:9090/api/cep/${cep}`);
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.erro || 'Erro ao consultar CEP');
+                }
+                
+                document.getElementById('res-cep').textContent = data.cep_formatado || data.cep || '-';
+                document.getElementById('res-logradouro').textContent = data.logradouro || '-';
+                document.getElementById('res-complemento').textContent = data.complemento || '-';
+                document.getElementById('res-bairro').textContent = data.bairro || '-';
+                document.getElementById('res-cidade').textContent = data.localidade || '-';
+                document.getElementById('res-uf').textContent = data.uf || '-';
+                document.getElementById('res-ibge').textContent = data.ibge || '-';
+                document.getElementById('res-ddd').textContent = data.ddd || '-';
+                
+                result.classList.add('show');
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Consultar';
+            }
+        }
+        
+        function showError(msg) {
+            const error = document.getElementById('error');
+            error.textContent = msg;
+            error.classList.add('show');
+            document.getElementById('result').classList.remove('show');
+        }
+    </script>
+</body>
+</html>

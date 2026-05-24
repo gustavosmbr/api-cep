@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API CEP - Swagger</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui.css">
+    <style>
+        .topbar { display: none !important; }
+    </style>
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5.11.0/swagger-ui-bundle.js"></script>
+    <script>
+        const spec = {
+            openapi: "3.0.3",
+            info: {
+                title: "API de Consulta de CEP",
+                description: "API para consulta de endereços brasileiros utilizando o serviço ViaCEP.\n\n## Funcionalidades\n- Consulta de CEP por número (GET)\n- Consulta de CEP via POST\n- Formatação automática de CEP",
+                version: "1.0.0",
+                contact: {
+                    name: "Suporte",
+                    email: "suporte@exemplo.com"
+                }
+            },
+            servers: [
+                { url: "http://localhost:9090", description: "Servidor Local" }
+            ],
+            paths: {
+                "/api/cep/{cep}": {
+                    get: {
+                        tags: ["CEP"],
+                        summary: "Consultar CEP",
+                        description: "Retorna os dados do endereço correspondente ao CEP informado",
+                        operationId: "consultarCep",
+                        parameters: [
+                            {
+                                name: "cep",
+                                in: "path",
+                                required: true,
+                                description: "CEP (formato: 00000-000 ou 00000000)",
+                                schema: { type: "string", example: "01001000" }
+                            }
+                        ],
+                        responses: {
+                            "200": {
+                                description: "CEP encontrado",
+                                content: {
+                                    "application/json": {
+                                        schema: { type: "object" },
+                                        example: {
+                                            cep: "01001-000",
+                                            logradouro: "Praça da Sé",
+                                            complemento: "lado ímpar",
+                                            bairro: "Sé",
+                                            cidade: "São Paulo",
+                                            uf: "SP",
+                                            ibge: "3550308",
+                                            gia: "1004",
+                                            ddd: "11",
+                                            siafi: "7107",
+                                            cep_formatado: "01001-000"
+                                        }
+                                    }
+                                }
+                            },
+                            "400": {
+                                description: "CEP inválido",
+                                content: {
+                                    "application/json": {
+                                        example: { erro: "CEP inválido. O CEP deve conter 8 dígitos." }
+                                    }
+                                }
+                            },
+                            "404": {
+                                description: "CEP não encontrado",
+                                content: {
+                                    "application/json": {
+                                        example: { erro: "CEP não encontrado" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "/api/cep/consultar": {
+                    post: {
+                        tags: ["CEP"],
+                        summary: "Consultar CEP via POST",
+                        description: "Retorna os dados do endereço correspondente ao CEP informado",
+                        operationId: "consultarCepPost",
+                        requestBody: {
+                            required: true,
+                            content: {
+                                "application/json": {
+                                    schema: {
+                                        type: "object",
+                                        required: ["cep"],
+                                        properties: {
+                                            cep: { type: "string", example: "01001000" }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        responses: {
+                            "200": { description: "CEP encontrado" },
+                            "404": { description: "CEP não encontrado" }
+                        }
+                    }
+                },
+                "/api/health": {
+                    get: {
+                        tags: ["Health"],
+                        summary: "Verificação de saúde da API",
+                        description: "Retorna o status da API",
+                        operationId: "healthCheck",
+                        responses: {
+                            "200": {
+                                description: "API funcionando",
+                                content: {
+                                    "application/json": {
+                                        example: { status: "ok", message: "API de CEP funcionando" }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        window.onload = function() {
+            SwaggerUI({
+                spec: spec,
+                dom_id: '#swagger-ui',
+                presets: [
+                    SwaggerUI.presets.apis,
+                    SwaggerUI.SwaggerUIStandalonePreset
+                ],
+                layout: 'StandaloneLayout',
+                docExpansion: 'list',
+                deepLinking: false,
+            });
+        };
+    </script>
+</body>
+</html>

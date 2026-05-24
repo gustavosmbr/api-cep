@@ -1,0 +1,13 @@
+{
+  "name": "api-cep-e2e",
+  "description": "Testes E2E da interface do api-cep com Playwright",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test:e2e": "playwright test",
+    "test:e2e:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.44.0"
+  }
+}
